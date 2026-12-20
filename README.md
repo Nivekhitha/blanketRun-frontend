@@ -6,7 +6,7 @@ A coordinated winter relief map where coordinators create blanket delivery tasks
 
 - [Live app](https://blanketrun-zsuzv8.amplify.app)
 - [Backend repository](https://github.com/Nivekhitha/blanketrun-backend)
-- Demo video: <YOUTUBE LINK, to be added>
+- Demo video:(https://youtu.be/VkpE7XmRgf)
 
 ## What it does
 
