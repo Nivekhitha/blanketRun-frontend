@@ -1,0 +1,193 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Instrument Sans", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-canvas: #faf8f4;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f2efe9;
+  --color-border: #dfd9ce;
+  --color-border-strong: #c7bfb0;
+
+  --color-ink: #1e2424;
+  --color-ink-secondary: #4a5555;
+  --color-ink-muted: #5c6767;
+
+  --color-teal: #0f5c5c;
+  --color-teal-hover: #0a4545;
+  --color-teal-tint: #e6f2f2;
+
+  --color-marigold: #c97e0a;
+  --color-marigold-ink: #8f5500;
+  --color-marigold-tint: #fdf4e3;
+
+  --color-success: #1b6b46;
+  --color-success-tint: #eaf4ef;
+  --color-danger: #b32e27;
+  --color-danger-tint: #fbeceb;
+}
+
+:root {
+  --canvas: #faf8f4;
+  --surface: #ffffff;
+  --surface-subtle: #f2efe9;
+  --border: #dfd9ce;
+  --border-strong: #c7bfb0;
+  --ink: #1e2424;
+  --ink-secondary: #4a5555;
+  --ink-muted: #5c6767;
+  --primary: #0f5c5c;
+  --primary-hover: #0a4545;
+  --primary-tint: #e6f2f2;
+  --accent: #c97e0a;
+  --accent-ink: #8f5500;
+  --accent-tint: #fdf4e3;
+  --success: #1b6b46;
+  --success-tint: #eaf4ef;
+  --warning: #8f5500;
+  --warning-tint: #fdf4e3;
+  --danger: #b32e27;
+  --danger-tint: #fbeceb;
+  --shadow-float: 0 8px 24px -6px rgba(30, 36, 36, 0.14), 0 2px 6px -2px rgba(30, 36, 36, 0.08);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: var(--primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Ensure Tailwind Preflight never breaks Leaflet tile sizing */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background-color: #ebe6dc;
+  height: 100%;
+  width: 100%;
+  z-index: 0;
+}
+
+.leaflet-container img.leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+/* Gently warm OpenStreetMap tiles to match paper-white canvas without hurting legibility */
+.dispatch-tiles {
+  filter: sepia(0.08) saturate(0.86) contrast(0.98) brightness(1.01);
+}
+
+.leaflet-control-zoom {
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-float) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+.leaflet-control-zoom a {
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+  border-bottom: 1px solid var(--border) !important;
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 34px !important;
+  font-family: var(--font-mono) !important;
+  font-size: 16px !important;
+}
+
+.leaflet-control-zoom a:last-child {
+  border-bottom: none !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: var(--surface-subtle) !important;
+  color: var(--primary) !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(250, 248, 244, 0.88) !important;
+  color: var(--ink-muted) !important;
+  font-size: 10px !important;
+  backdrop-filter: blur(4px);
+}
+
+.leaflet-control-attribution a {
+  color: var(--primary) !important;
+}
+
+.blanket-pin-icon {
+  background: transparent;
+  border: none;
+}
+
+.blanket-pin-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 160ms var(--ease-settle);
+  cursor: pointer;
+}
+
+.blanket-pin-marker:hover {
+  transform: scale(1.1);
+}
+
+.blanket-pin-marker--selected {
+  transform: scale(1.14);
+}
+
+.dispatch-map--picking .leaflet-container {
+  cursor: crosshair;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-skeleton {
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blanket-pin-marker,
+  .animate-skeleton,
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
