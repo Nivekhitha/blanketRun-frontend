@@ -1,41 +1,95 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Blanket Run
 
-# Run and deploy your AI Studio app
+A coordinated winter relief map where coordinators create blanket delivery tasks and volunteers claim and complete them, without double claims.
 
-This contains everything you need to run your app locally.
+## Links
 
-View your app in AI Studio: https://ai.studio/apps/255c67ee-46a0-4973-a8b6-d0e052fd9943
+- [Live app](https://blanketrun-zsuzv8.amplify.app)
+- [Backend repository](https://github.com/Nivekhitha/blanketrun-backend)
+- Demo video: <YOUTUBE LINK, to be added>
 
-## Run Locally
+## What it does
 
-**Prerequisites:**  Node.js
+Blanket Run supports two Cognito roles:
 
+- **Coordinator**: adds supply and need pins, and creates blanket delivery tasks.
+- **Volunteer**: claims open tasks and moves them through delivery.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+The map displays:
 
-## Dispatch API configuration
+- Supply pins as teal circles with a plus symbol.
+- Need pins as marigold triangles with an exclamation mark.
 
-Set `VITE_API_BASE_URL` in `.env.local` to the base URL of the AWS API Gateway
-HTTP API. Leave it empty or unset to keep using the local mock API and its
-browser `localStorage` data. Vite reads this setting when the dev server or
-build starts, so restart the server after changing it.
+Every delivery task follows this status flow:
 
-The HTTP API is expected to expose these JSON routes:
+`OPEN -> CLAIMED -> PICKED_UP -> DELIVERED`
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/pins` | List pins |
-| `GET` | `/tasks` | List tasks |
-| `POST` | `/pins` | Create a pin |
-| `POST` | `/tasks` | Create a task |
-| `POST` | `/tasks/{taskID}/claim` | Claim a task |
-| `PATCH` | `/tasks/{taskID}` | Update status with `{"status":"PICKED_UP"}` or `{"status":"DELIVERED"}` |
+The UI keeps coordinators and volunteers focused on the actions allowed for their role and state.
 
-Requests send `Content-Type: application/json`. If the active API session has
-an `accessToken`, requests also send it as a Bearer token in `Authorization`.
+## Architecture
+
+- React + Vite + TypeScript frontend
+- `react-leaflet` with OpenStreetMap tiles
+- AWS Amplify Hosting
+- Amazon Cognito with coordinator and volunteer groups
+- API Gateway HTTP API with a JWT authorizer
+- AWS Lambda functions written in Node.js
+- DynamoDB tables: `Pins` and `Tasks1`
+
+```text
+React / Vite frontend
+        |
+        | HTTPS + Cognito ID token
+        v
+API Gateway HTTP API (JWT authorizer)
+        |
+        v
+Node.js Lambda functions
+        |
+        v
+DynamoDB: Pins + Tasks1
+```
+
+## Key technical points
+
+- Task claims use a conditional write so two volunteers cannot claim the same task.
+- Creating a task uses a transaction to reserve stock from the supply pin.
+- Delivering a task lowers the need pin's quantity.
+- The frontend uses optimistic updates with rollback, then refetches pins and tasks after each write.
+
+## Run locally
+
+Prerequisites: Node.js and npm.
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+On Windows PowerShell, copy the example file with:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Fill in the values in `.env.local`. The supported variable names are:
+
+- `VITE_API_URL`
+- `VITE_AWS_REGION`
+- `VITE_USER_POOL_ID`
+- `VITE_USER_POOL_CLIENT_ID`
+
+For local development, `VITE_API_URL` can be `/api`. The Vite development proxy forwards `/api` requests to API Gateway and removes `/api` from the forwarded path. A deployed build uses the full API Gateway URL instead.
+
+Do not commit `.env.local` or any tokens, passwords, or credentials.
+
+## Roles and test accounts
+
+Accounts are created in Amazon Cognito and assigned to the `coordinator` or `volunteer` group. Demo credentials are provided in the demo video or submission notes. Passwords are intentionally not stored in this README.
+
+## Limitations and future work
+
+- Donor and shelter self-service request flows.
+- Route grouping for efficient volunteer delivery.
+- Voice commands for hands-free use in the field.
